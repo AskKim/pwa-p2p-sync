@@ -7,8 +7,8 @@
  *
  * Serverless LAN / Peer-to-Peer WebRTC DataChannel & Folder Sync Bridge (`src/storage/p2pLanChannel.ts`).
  *
- * Thin Pedigree-wired facade delegating WebRTC transport (`iceServers: []`) and chunk
- * framing to `@engine/storage/lanWebRtcTransport` while supplying `CP-LAN1:` signaling
+ * Thin PWA-wired facade delegating WebRTC transport (`iceServers: []`) and chunk
+ * framing to `@engine/storage/lanWebRtcTransport` while supplying configurable LAN signaling
  * codecs and SyncThing/LAN folder reconciliation.
  */
 
@@ -41,7 +41,7 @@ export interface LanP2pSessionController {
   close: () => void;
 }
 
-const DATA_CHANNEL_LABEL = 'pedigree-sync';
+const DATA_CHANNEL_LABEL = 'pwa-sync';
 const CHUNK_KIND = 'cp-lan-chunk-v1';
 
 export function supportsLanWebRtcP2p(): boolean {
@@ -55,7 +55,7 @@ export function supportsLanWebRtcP2p(): boolean {
 export function createLanP2pSession(options: {
   deviceId: string;
   onDeltaOperations: (ops: SyncOperation[], senderDeviceId: string) => void;
-  onAckReceived?: (ack: Extract<P2pWireMessage, { kind: 'pedigree-p2p-ack-v1' }>) => void;
+  onAckReceived?: (ack: P2pAckWireMessage) => void;
   onStateChange?: (state: LanP2pSessionState, detail?: string) => void;
   onError?: (message: string) => void;
 }): LanP2pSessionController {
@@ -63,7 +63,7 @@ export function createLanP2pSession(options: {
     deviceId: options.deviceId,
     dataChannelLabel: DATA_CHANNEL_LABEL,
     chunkKind: CHUNK_KIND,
-    signalPrefixLabel: 'CP-LAN1:...',
+    signalPrefixLabel: 'PWA-LAN1:...',
     getNowIso: nowIsoUtc,
     encodeSignal: (envelope) => encodeP2pSignalToken(envelope),
     decodeSignal: (token) => decodeP2pSignalToken(token),

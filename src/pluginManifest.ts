@@ -29,13 +29,14 @@ export const PLUGIN_MANIFEST: PluginPackageManifest = Object.freeze({
     '@engine/primitives/crypto',
     '@engine/primitives/genericSync',
     '@engine/storage/lanWebRtcTransport',
+    '@utils/useAsyncSubmitLock',
   ]),
   sourceFileCount: 5,
   sourceFiles: Object.freeze([
-    'src/domain/p2pSyncProtocol.ts',
     'src/app/ports/p2pLanChannel.ts',
-    'src/storage/p2pLanChannel.ts',
-    'src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx',
     'src/components/hub/HubSyncPanel.tsx',
+    'src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx',
+    'src/domain/p2pSyncProtocol.ts',
+    'src/storage/p2pLanChannel.ts',
   ]),
 });

@@ -42,26 +42,28 @@ export const DEFAULT_P2P_PROTOCOL_CONFIG: P2pProtocolConfig = Object.freeze({
   invalidPayloadMessage: 'Payload is not a valid P2P or delta outbox message.',
 });
 
-const PEDIGREE_P2P_DELTA_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.deltaKind;
-const PEDIGREE_P2P_ACK_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.ackKind;
-const PEDIGREE_P2P_SIGNAL_PREFIX = DEFAULT_P2P_PROTOCOL_CONFIG.signalPrefix;
+export const PWA_P2P_DELTA_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.deltaKind;
+export const PWA_P2P_ACK_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.ackKind;
+export const PWA_P2P_SIGNAL_PREFIX = DEFAULT_P2P_PROTOCOL_CONFIG.signalPrefix;
 
-export type P2pWireMessage =
-  | {
-      kind: typeof PEDIGREE_P2P_DELTA_KIND;
-      senderDeviceId: string;
-      sentAtIso: string;
-      operations: SyncOperation[];
-    }
-  | {
-      kind: typeof PEDIGREE_P2P_ACK_KIND;
-      senderDeviceId: string;
-      receivedCount: number;
-      appliedCount: number;
-      taskOpsCount: number;
-      conflictCount: number;
-      ackAtIso: string;
-    };
+export interface P2pDeltaWireMessage {
+  kind: typeof PWA_P2P_DELTA_KIND;
+  senderDeviceId: string;
+  sentAtIso: string;
+  operations: SyncOperation[];
+}
+
+export interface P2pAckWireMessage {
+  kind: typeof PWA_P2P_ACK_KIND;
+  senderDeviceId: string;
+  receivedCount: number;
+  appliedCount: number;
+  taskOpsCount: number;
+  conflictCount: number;
+  ackAtIso: string;
+}
+
+export type P2pWireMessage = P2pDeltaWireMessage | P2pAckWireMessage;
 
 type P2pSignalEnvelope = GenericP2pSignalEnvelope;
 
@@ -86,7 +88,7 @@ export function createP2pDeltaWireMessage(params: {
   sentAtIso?: string;
 }): P2pWireMessage {
   return createGenericP2pDeltaMessage({
-    deltaKind: PEDIGREE_P2P_DELTA_KIND,
+    deltaKind: PWA_P2P_DELTA_KIND,
     senderDeviceId: params.senderDeviceId,
     operations: params.operations,
     includePeerRelays: params.includePeerRelays,
@@ -107,7 +109,7 @@ export function createP2pAckWireMessage(params: {
   ackAtIso?: string;
 }): P2pWireMessage {
   return {
-    kind: PEDIGREE_P2P_ACK_KIND,
+    kind: PWA_P2P_ACK_KIND,
     senderDeviceId: params.senderDeviceId,
     receivedCount: params.receivedCount,
     appliedCount: params.appliedCount,
@@ -119,20 +121,20 @@ export function createP2pAckWireMessage(params: {
 
 /**
  * Parses an incoming wire JSON message from a P2P DataChannel or pasted LAN delta bundle.
- * Supports both `pedigree-p2p-delta-v1` wire packets and `pedigree-delta-v1` files.
+ * Supports P2P delta wire packets and delta outbox payloads.
  */
 export function parseP2pWireOrDeltaPayload(rawText: string): {
   messageKind: 'delta' | 'ack';
   senderDeviceId: string;
   operations: SyncOperation[];
-  ack?: Extract<P2pWireMessage, { kind: typeof PEDIGREE_P2P_ACK_KIND }>;
+  ack?: P2pAckWireMessage;
 } {
   return parseGenericP2pWirePayload<
     SyncOperation,
-    Extract<P2pWireMessage, { kind: typeof PEDIGREE_P2P_ACK_KIND }>
+    P2pAckWireMessage
   >(rawText, {
-    ackKind: PEDIGREE_P2P_ACK_KIND,
-    deltaKinds: [PEDIGREE_P2P_DELTA_KIND],
+    ackKind: PWA_P2P_ACK_KIND,
+    deltaKinds: [PWA_P2P_DELTA_KIND],
     maxOperations: MAX_DELTA_OPERATIONS,
     validateOperation: isValidSyncOperation,
     invalidPayloadMessage: DEFAULT_P2P_PROTOCOL_CONFIG.invalidPayloadMessage,
@@ -168,18 +170,18 @@ export function summarizeTaskReconciliation(params: {
 }
 
 /**
- * Encodes a serverless WebRTC SDP Offer/Answer envelope into a single-line copy/QR token (`CP-LAN1:...`).
+ * Encodes a serverless WebRTC SDP Offer/Answer envelope into a single-line copy/QR token (`PWA-LAN1:...`).
  * Uses pure UTF-8 base64 without requiring DOM `window.btoa` or Node `Buffer`.
  */
 export function encodeP2pSignalToken(envelope: P2pSignalEnvelope): string {
-  return encodeGenericP2pSignalToken(envelope, PEDIGREE_P2P_SIGNAL_PREFIX);
+  return encodeGenericP2pSignalToken(envelope, PWA_P2P_SIGNAL_PREFIX);
 }
 
 /**
- * Decodes a `CP-LAN1:...` or raw JSON WebRTC SDP Offer/Answer token.
+ * Decodes a `PWA-LAN1:...` or raw JSON WebRTC SDP Offer/Answer token.
  */
 export function decodeP2pSignalToken(rawToken: string): P2pSignalEnvelope {
-  return decodeGenericP2pSignalToken(rawToken, PEDIGREE_P2P_SIGNAL_PREFIX);
+  return decodeGenericP2pSignalToken(rawToken, PWA_P2P_SIGNAL_PREFIX);
 }
 
 /**

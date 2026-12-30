@@ -33,7 +33,7 @@ interface SchedulerGanttP2pDrawerProps {
   setManualDeltaInput: (v: string) => void;
   p2pBusy: boolean;
   lastSummary: P2pReconciliationSummary | null;
-  lastPeerAck: Extract<P2pWireMessage, { kind: 'pedigree-p2p-ack-v1' }> | null;
+  lastPeerAck: P2pAckWireMessage | null;
   sessionRef: React.MutableRefObject<LanP2pSessionController | null>;
   ensureLanSession: () => LanP2pSessionController;
   handleCreateOffer: () => Promise<void>;
@@ -202,7 +202,7 @@ export function renderSchedulerGanttP2pDrawer(p: SchedulerGanttP2pDrawerProps): 
                 <input
                   type="text"
                   aria-label="Paste peer Answer code"
-                  placeholder="Paste peer CP-LAN1 Answer code..."
+                  placeholder="Paste peer LAN Answer code..."
                   value={remoteAnswerInput}
                   onChange={(e) => setRemoteAnswerInput(e.target.value)}
                   className={SHARED_CLASS_1}
@@ -226,7 +226,7 @@ export function renderSchedulerGanttP2pDrawer(p: SchedulerGanttP2pDrawerProps): 
                 <input
                   type="text"
                   aria-label="Paste host Offer code"
-                  placeholder="Paste host CP-LAN1 Offer code..."
+                  placeholder="Paste host LAN Offer code..."
                   value={remoteOfferInput}
                   onChange={(e) => setRemoteOfferInput(e.target.value)}
                   className={SHARED_CLASS_1}

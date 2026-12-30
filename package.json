@@ -46,7 +46,8 @@
   "peerDependencies": {
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0",
-    "lucide-react": ">=0.400.0"
+    "lucide-react": ">=0.400.0",
+    "@askkim/offline-pwa-engine": ">=0.1.0-alpha.5"
   },
   "devDependencies": {
     "typescript": "^5.8.3"

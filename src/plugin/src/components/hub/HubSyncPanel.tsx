@@ -157,7 +157,7 @@ export function HubSyncPanel({
           Keep your workspace records up to date across multiple phones, tablets, and computers—built
           for both additional farm workers and family members helping with daily care. Field
           edits merge cleanly without overwriting another person&apos;s changes on a different
-          field of the same animal.
+          field of the same record.
         </p>
         <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs font-mono tabular-nums ${M}`}>
           <span>Device ID: {deviceId}</span>
@@ -332,7 +332,7 @@ export function HubSyncPanel({
               filename: finalFilename,
               content,
               mimeType: 'application/json',
-              title: 'Pedigree Multi-Device Delta Log',
+              title: 'Multi-Device Delta Log',
             });
             if (mode !== 'cancelled') delta.markExported?.();
             setSyncFeedback(
