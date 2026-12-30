@@ -26,9 +26,25 @@ import {
 import { sha256HexPure } from '@engine/primitives/crypto';
 import { SyncConflictEntry, SyncOperation } from './syncOutbox';
 
-const PEDIGREE_P2P_DELTA_KIND = 'pedigree-p2p-delta-v1' as const;
-const PEDIGREE_P2P_ACK_KIND = 'pedigree-p2p-ack-v1' as const;
-const PEDIGREE_P2P_SIGNAL_PREFIX = 'CP-LAN1:' as const;
+export interface P2pProtocolConfig {
+  readonly deltaKind: string;
+  readonly ackKind: string;
+  readonly signalPrefix: string;
+  readonly pairingSasTag: string;
+  readonly invalidPayloadMessage: string;
+}
+
+export const DEFAULT_P2P_PROTOCOL_CONFIG: P2pProtocolConfig = Object.freeze({
+  deltaKind: 'pwa-p2p-delta-v1',
+  ackKind: 'pwa-p2p-ack-v1',
+  signalPrefix: 'PWA-LAN1:',
+  pairingSasTag: 'pwa-lan-pairing-sas-v1',
+  invalidPayloadMessage: 'Payload is not a valid P2P or delta outbox message.',
+});
+
+const PEDIGREE_P2P_DELTA_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.deltaKind;
+const PEDIGREE_P2P_ACK_KIND = DEFAULT_P2P_PROTOCOL_CONFIG.ackKind;
+const PEDIGREE_P2P_SIGNAL_PREFIX = DEFAULT_P2P_PROTOCOL_CONFIG.signalPrefix;
 
 export type P2pWireMessage =
   | {
@@ -109,17 +125,17 @@ export function parseP2pWireOrDeltaPayload(rawText: string): {
   messageKind: 'delta' | 'ack';
   senderDeviceId: string;
   operations: SyncOperation[];
-  ack?: Extract<P2pWireMessage, { kind: 'pedigree-p2p-ack-v1' }>;
+  ack?: Extract<P2pWireMessage, { kind: typeof PEDIGREE_P2P_ACK_KIND }>;
 } {
   return parseGenericP2pWirePayload<
     SyncOperation,
-    Extract<P2pWireMessage, { kind: 'pedigree-p2p-ack-v1' }>
+    Extract<P2pWireMessage, { kind: typeof PEDIGREE_P2P_ACK_KIND }>
   >(rawText, {
     ackKind: PEDIGREE_P2P_ACK_KIND,
     deltaKinds: [PEDIGREE_P2P_DELTA_KIND],
     maxOperations: MAX_DELTA_OPERATIONS,
     validateOperation: isValidSyncOperation,
-    invalidPayloadMessage: 'Payload is not a valid Pedigree P2P or delta outbox message.',
+    invalidPayloadMessage: DEFAULT_P2P_PROTOCOL_CONFIG.invalidPayloadMessage,
   });
 }
 
@@ -202,7 +218,7 @@ export function deriveP2pPairingSas(offerSdp: string, answerSdp: string): string
   const answerFingerprint = extractSdpDtlsFingerprint(answerSdp);
   if (!offerFingerprint || !answerFingerprint) return null;
   const digest = sha256HexPure(
-    `cp-lan-pairing-sas-v1|offer:${offerFingerprint}|answer:${answerFingerprint}`
+    `${DEFAULT_P2P_PROTOCOL_CONFIG.pairingSasTag}|offer:${offerFingerprint}|answer:${answerFingerprint}`
   );
   return `${digest.slice(0, 4)}-${digest.slice(4, 8)}`.toUpperCase();
 }
