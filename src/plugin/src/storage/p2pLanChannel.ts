@@ -16,19 +16,38 @@ import {
   createGenericLanWebRtcSession,
   supportsLanWebRtcP2p as supportsLanWebRtcP2pCore,
   type GenericLanP2pSessionState,
-} from '@engine/storage/lanWebRtcTransport';
-import { nowIsoUtc } from '../domain/models';
+} from '@askkim/offline-pwa-engine/engine/storage/lanWebRtcTransport';
 import {
   decodeP2pSignalToken,
   encodeP2pSignalToken,
-  P2pWireMessage,
+  type P2pAckWireMessage,
+  type P2pWireMessage,
   parseP2pWireOrDeltaPayload,
 } from '../domain/p2pSyncProtocol';
-import { SyncOperation } from '../domain/syncOutbox';
-import {
-  resumePersistedDirectorySyncIfGranted,
-  syncWithPickedDirectory,
-} from './localSyncChannels';
+import { nowIsoUtc, type SyncOperation } from '../domain/syncTypes';
+
+export interface P2pDirectorySyncResult {
+  folderName: string;
+  peerFilesRead: number;
+  incomingOps: SyncOperation[];
+  encryptedPeersSkipped: number;
+  wroteEncrypted: boolean;
+}
+
+export interface P2pDirectorySyncAdapter {
+  resumePersistedDirectorySyncIfGranted: (params: {
+    deviceId: string;
+    localOperations: SyncOperation[];
+    masterBackupJson: string;
+    passphrase?: string;
+  }) => Promise<P2pDirectorySyncResult & { resumed: boolean }>;
+  syncWithPickedDirectory: (params: {
+    deviceId: string;
+    localOperations: SyncOperation[];
+    masterBackupJson: string;
+    passphrase?: string;
+  }) => Promise<P2pDirectorySyncResult>;
+}
 
 export type LanP2pSessionState = GenericLanP2pSessionState;
 
@@ -101,14 +120,13 @@ export async function reconcileWithPickedSyncFolder(params: {
   localOperations: SyncOperation[];
   masterBackupJson: string;
   passphrase?: string;
-}): Promise<{
-  folderName: string;
-  peerFilesRead: number;
-  incomingOps: SyncOperation[];
-  encryptedPeersSkipped: number;
-  wroteEncrypted: boolean;
-}> {
-  const resumed = await resumePersistedDirectorySyncIfGranted({
+  directorySyncAdapter?: P2pDirectorySyncAdapter;
+}): Promise<P2pDirectorySyncResult> {
+  const adapter = params.directorySyncAdapter;
+  if (!adapter) {
+    throw new Error('No directory sync adapter supplied for LAN folder reconciliation.');
+  }
+  const resumed = await adapter.resumePersistedDirectorySyncIfGranted({
     deviceId: params.deviceId,
     localOperations: params.localOperations,
     masterBackupJson: params.masterBackupJson,
@@ -123,7 +141,7 @@ export async function reconcileWithPickedSyncFolder(params: {
       wroteEncrypted: resumed.wroteEncrypted,
     };
   }
-  return syncWithPickedDirectory({
+  return adapter.syncWithPickedDirectory({
     deviceId: params.deviceId,
     localOperations: params.localOperations,
     masterBackupJson: params.masterBackupJson,

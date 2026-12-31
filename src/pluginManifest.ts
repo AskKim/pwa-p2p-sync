@@ -20,21 +20,23 @@ export interface PluginPackageManifest {
 
 export const PLUGIN_MANIFEST: PluginPackageManifest = Object.freeze({
   packageName: '@askkim/pwa-p2p-sync',
-  version: '0.1.0-alpha.2',
+  version: '0.1.0-alpha.3',
   moduleId: 'p2p-sync',
   kind: 'panel',
   title: 'PWA Local P2P / LAN Sync Plugin',
   defaultStatus: 'hidden',
   hostDependencies: Object.freeze([
-    '@engine/primitives/crypto',
-    '@engine/primitives/genericSync',
-    '@engine/storage/lanWebRtcTransport',
+    '@askkim/offline-pwa-engine/engine/primitives/crypto',
+    '@askkim/offline-pwa-engine/engine/primitives/genericSync',
+    '@askkim/offline-pwa-engine/engine/primitives/sanitization',
+    '@askkim/offline-pwa-engine/engine/storage/lanWebRtcTransport',
   ]),
-  sourceFileCount: 4,
+  sourceFileCount: 5,
   sourceFiles: Object.freeze([
     'src/app/ports/p2pLanChannel.ts',
     'src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx',
     'src/domain/p2pSyncProtocol.ts',
+    'src/domain/syncTypes.ts',
     'src/storage/p2pLanChannel.ts',
   ]),
 });

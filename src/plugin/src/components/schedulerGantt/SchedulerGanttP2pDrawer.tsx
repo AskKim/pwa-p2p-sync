@@ -8,11 +8,17 @@
 
 import React from 'react';
 import { Copy, FolderSync, Radio, RefreshCw, Send, Wifi, X } from 'lucide-react';
-import type { SyncOperation, SyncConflictEntry } from '../../domain/syncOutbox';
+import type { BackupSyncStatus, SyncConflictEntry, SyncOperation } from '../../domain/syncTypes';
 import type { P2pReconciliationSummary, P2pWireMessage } from '../../domain/p2pSyncProtocol';
-import type { BackupSyncStatus } from '../../app/ports/localSyncChannels';
-import type { LanP2pSessionController, LanP2pSessionState } from '../../app/ports/p2pLanChannel';
-import { SHARED_CLASS_1, SHARED_CLASS_3, SHARED_CLASS_6, SHARED_CLASS_7, SHARED_CLASS_8, SHARED_CLASS_9, SHARED_CLASS_10 } from './shared';
+import type { LanP2pSessionController, LanP2pSessionState } from '../../storage/p2pLanChannel';
+
+const SHARED_CLASS_1 = 'flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]';
+const SHARED_CLASS_3 = 'w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]';
+const SHARED_CLASS_6 = 'p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2';
+const SHARED_CLASS_7 = 'font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_8 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const SHARED_CLASS_9 = 'font-semibold text-[var(--workspace-ink)] truncate';
+const SHARED_CLASS_10 = 'text-[11px] text-[var(--workspace-muted)]';
 
 interface SchedulerGanttP2pDrawerProps {
   p2pSyncEnabled: boolean;
@@ -395,14 +401,3 @@ export function renderSchedulerGanttP2pDrawer(p: SchedulerGanttP2pDrawerProps): 
     </>
   );
 }
-
-
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
-import { buildGanttTimeline } from '../../domain/scheduler';
-import type { GanttWindowDays } from '../../domain/scheduler';
-import type { Animal, WorkspaceSettings, WorkspaceTask, SpeciesProfile } from '../../domain/models';

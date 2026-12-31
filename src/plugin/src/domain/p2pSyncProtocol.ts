@@ -14,17 +14,21 @@
  * field-level reconciliation via `mergeDeltaOperations`.
  */
 
-import { isValidSyncOperation, MAX_DELTA_OPERATIONS } from './inputSanitization';
-import { nowIsoUtc } from './models';
+import { MAX_DELTA_OPERATIONS } from '@askkim/offline-pwa-engine/engine/primitives/sanitization';
 import {
   createGenericP2pDeltaMessage,
   decodeGenericP2pSignalToken,
   encodeGenericP2pSignalToken,
   parseGenericP2pWirePayload,
   type GenericP2pSignalEnvelope,
-} from '@engine/primitives/genericSync';
-import { sha256HexPure } from '@engine/primitives/crypto';
-import { SyncConflictEntry, SyncOperation } from './syncOutbox';
+} from '@askkim/offline-pwa-engine/engine/primitives/genericSync';
+import { sha256HexPure } from '@askkim/offline-pwa-engine/engine/primitives/crypto';
+import {
+  isValidSyncOperation,
+  nowIsoUtc,
+  type SyncConflictEntry,
+  type SyncOperation,
+} from './syncTypes';
 
 export interface P2pProtocolConfig {
   readonly deltaKind: string;

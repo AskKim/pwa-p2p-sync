@@ -1,6 +1,6 @@
 {
   "name": "@askkim/pwa-p2p-sync",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "private": false,
   "description": "Zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol, pairing tokens, and UI drawer/panel for React/TypeScript PWAs.",
   "license": "AGPL-3.0-or-later",
@@ -24,6 +24,22 @@
     "./manifest": {
       "types": "./dist/pluginManifest.d.ts",
       "import": "./dist/pluginManifest.js"
+    },
+    "./syncTypes": {
+      "types": "./src/plugin/src/domain/syncTypes.ts",
+      "import": "./src/plugin/src/domain/syncTypes.ts"
+    },
+    "./p2pSyncProtocol": {
+      "types": "./src/plugin/src/domain/p2pSyncProtocol.ts",
+      "import": "./src/plugin/src/domain/p2pSyncProtocol.ts"
+    },
+    "./p2pLanChannel": {
+      "types": "./src/plugin/src/storage/p2pLanChannel.ts",
+      "import": "./src/plugin/src/storage/p2pLanChannel.ts"
+    },
+    "./SchedulerGanttP2pDrawer": {
+      "types": "./src/plugin/src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx",
+      "import": "./src/plugin/src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx"
     },
     "./source/*": "./src/plugin/*"
   },
