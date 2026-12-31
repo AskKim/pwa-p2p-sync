@@ -1,6 +1,6 @@
 {
   "name": "@askkim/pwa-p2p-sync",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": false,
   "description": "Zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol, pairing tokens, and UI drawer/panel for React/TypeScript PWAs.",
   "license": "AGPL-3.0-or-later",
